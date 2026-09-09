@@ -1,0 +1,20 @@
+{
+  "5e7953b2-a82f-48b8-99ba-7a3f0c8d9c75": {
+    "id": "5e7953b2-a82f-48b8-99ba-7a3f0c8d9c75",
+    "name": "New Session",
+    "created_at": "2026-08-01T21:20:43.552103",
+    "is_named": true
+  },
+  "e89df33d-2ed5-455b-bd02-a9563568cd75": {
+    "id": "e89df33d-2ed5-455b-bd02-a9563568cd75",
+    "name": "New Session",
+    "created_at": "2026-08-01T21:24:44.018897",
+    "is_named": false
+  },
+  "d3bf60da-a73d-4d69-b1ec-ffb9b076c9d5": {
+    "id": "d3bf60da-a73d-4d69-b1ec-ffb9b076c9d5",
+    "name": "New Session",
+    "created_at": "2026-08-01T21:24:49.796868",
+    "is_named": true
+  }
+}
