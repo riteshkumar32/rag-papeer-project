@@ -55,12 +55,6 @@ Type in the chat input. Example queries:
 - *"Verify the claim that encoder-decoder models are the best approach for translation."*
 - *"What are the latest developments in diffusion models?"*
 
-### 4. Use `/btw` for off-topic questions
-Prefix any message with `/btw` to ask a question outside the current paper context. These exchanges are not saved to the session:
-```
-/btw What is the difference between RLHF and DPO?
-```
-
 ---
 
 ## Installation
@@ -147,35 +141,6 @@ User Query
 
 ---
 
-## How the Project Is Production Optimized
-
-| Optimization | Details |
-|---|---|
-| **Embedding cache** | `CacheBackedEmbeddings` writes to `./embedding_cache/` so identical text is never re-embedded across sessions — reduces OpenAI API calls and latency |
-| **Session isolation** | Each session gets its own Qdrant collection (`papeer_{session_id}`) and a separate LangGraph SQLite checkpointer thread — prevents cross-session data leakage |
-| **Graph caching** | The LangGraph graph is built once with `@st.cache_resource` and reused across all Streamlit reruns |
-| **Streaming responses** | `graph.stream()` is used with message mode so responses appear token-by-token rather than waiting for the full generation |
-| **Session persistence** | `sessions.json` persists session metadata; SQLite stores full conversation state — app restarts restore the previous session seamlessly |
-| **Temp file cleanup** | Uploaded files are written to a temp path, processed, then deleted regardless of success or failure |
-| **Async evaluation** | The evaluation pipeline uses throttled concurrency (3 workers, 5 s throttle) to stay within API rate limits |
-| **ArXiv reliability** | Claim verification uses two targeted Tavily searches (general web + `site:arxiv.org`) instead of the `arxiv` Python library, which had reliability issues |
-
----
-
-## Constraints and Why
-
-| Constraint | Why |
-|---|---|
-| **Max 3 query rewrites** | The RAG graph caps query rewrites at 3 retries before falling back to a plain LLM answer. Without this cap, ambiguous or unanswerable queries would loop indefinitely, burning API tokens and blocking the user |
-| **Chunk size 1000 / overlap 200** | Balances retrieval precision (smaller = more focused) against context preservation across chunk boundaries. The 200-char overlap ensures sentences split across chunks are still retrievable |
-| **Tavily max 3 results for `/btw`** | Keeps the context window manageable for side-channel queries that are intentionally lightweight and unsaved |
-| **`/btw` exchanges not stored** | These are deliberately out-of-context questions. Storing them would pollute session history and confuse the LLM's understanding of the paper-focused conversation |
-| **Session-scoped Qdrant collections** | Prevents papers from one session leaking into another. Each collection is namespaced by session UUID |
-| **Claim verification uses two searches** | A general web search catches blog posts and news; an `arxiv.org`-targeted search catches academic superseding work. One search alone misses one of these two important source types |
-| **`k=4` default retrieval chunks** | Balances context richness against prompt length. Too few chunks miss relevant content; too many dilute focus and increase cost |
-
----
-
 ## Evaluation
 
 Papeer includes an automated RAG evaluation pipeline (`evaluate.py`) built on [DeepEval](https://github.com/confident-ai/deepeval).
@@ -198,4 +163,3 @@ uv run python evaluate.py
 
 - On first run, synthetic golden test cases are generated from `documents/Openclaw_Research_Report.pdf` and cached to `goldens.json`
 - Results are written to `eval_results.json` with per-test metric scores, pass/fail status, and failure reasons
-- Subsequent runs reuse cached goldens unless `goldens.json` is deleted
